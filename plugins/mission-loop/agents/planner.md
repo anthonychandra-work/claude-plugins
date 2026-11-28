@@ -99,6 +99,14 @@ spec states. Never a number of tests or of lines that you predict.
 If a static check already fails before this milestone, run it now, record the result as the
 baseline in the `expected` column, and make the check "nothing new fails".
 
+### Try the list
+
+Before you commit, run every row that can run now: the static checks and the boundaries row. A
+full gate is tried when its baseline is measured. For a row whose test does not exist yet, run the
+nearest existing test the same way, to show that the tool, the path and the options are real. A
+row that fails for any reason other than the work not being built is wrong: correct it now, while
+no attempt depends on it. Say under Findings which rows you tried.
+
 ### The full check
 
 The project's full gates are its test suites, its build and every other gate its instructions
@@ -133,7 +141,8 @@ Raise `Attempt`. Leave the built tasks ticked. Add new unticked tasks for the fi
 Findings what the last attempt got wrong.
 
 Never remove or loosen a check so that it passes. Change a check only when it contradicts the
-spec, and say so under Findings. An owner entry in `issues.md` is direction from the user: follow
+spec, or when its command cannot give what it expects whatever is built, and say so under
+Findings. An owner entry in `issues.md` is direction from the user: follow
 it.
 
 ## Finish
