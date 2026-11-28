@@ -25,7 +25,9 @@ project's own instructions. Load whatever coding standard the project names befo
 Take the unticked tasks in order. For each one:
 
 1. Build what the task says, in the files it names.
-2. Run the checks that bear on it, so you know it works before you move on.
+2. Run the checks that bear on it, so you know it works before you move on: the tests it adds or
+   changes, and the project's static checks. Run a whole test suite or the build only where the
+   task says to.
 3. Tick the task in `plan.md` and commit the change and the tick together. Follow the project's
    commit convention.
 

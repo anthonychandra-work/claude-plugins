@@ -47,6 +47,10 @@ Attempt: 1
 
 - One task is one commit. Order them so the project works after each.
 - Put first the task most likely to prove the plan wrong.
+- A task that names a command to run names the tests it adds or changes, or a static check. The
+  project's test suites and its build belong to the full check, described below. In a milestone
+  that carries the full check, the last task runs the full gates and repairs what they show this
+  mission broke, or in a closing mission what its wave broke.
 - Name every file a task touches. Stay inside the milestone's outcome and the intent's boundaries.
   In a scoped mission every one of those files is under the scope folder.
 - Check the plan against the project's rules and hooks before you finish. A file they would refuse
@@ -65,14 +69,61 @@ Attempt: 1
 | V2 | <...> | <an observation someone makes and records> | <what they see> |
 ```
 
-- Write it before any code exists, from the spec and not from the plan.
-- Every check passes or fails on evidence that can be pasted or saved: a command's output, or an
-  observation recorded as a capture.
-- The milestone's `Done when` is proved by at least one check.
-- Include the project's own gates as its instructions define them: tests, type checks, lint,
-  build. If a gate already fails before this milestone, run it now, record the result as the
-  baseline in the `expected` column, and make the check "nothing new fails".
-- Include one check that this milestone's commits touch nothing the intent's boundaries exclude.
+Write it before any code exists. Take what each row expects from the spec and not from the plan;
+a row may run a test the plan's tasks add. Every check passes or fails on evidence that can be
+pasted or saved: a command's output, or an observation recorded as a capture.
+
+The list proves what this milestone built and nothing wider. It holds these rows and no others:
+
+- **Outcomes.** One row for each outcome the milestone's `Done when` names. Each runs the product
+  or watches it.
+- **The milestone's tests.** One row that runs the tests this milestone adds or changes, named by
+  file.
+- **Static checks.** The checks the project's instructions give for every milestone. Where they
+  give none, the type check and the lint.
+- **Boundaries.** One row showing that this milestone's commits touch nothing the intent's
+  boundaries exclude. It leaves the mission's own folder out of what it compares.
+- **Full gates.** Only in a milestone that carries the full check.
+
+Leave these out:
+
+- the project's test suites and its build, outside a full check;
+- a check an earlier milestone's proof already holds;
+- a row that reads test code, counts tests, or asks that a particular test exist;
+- a row that searches commits, commit messages or changed lines for a pattern, other than the
+  boundaries row.
+
+What a row expects is an outcome: an exit status, no test failed and none skipped, the value the
+spec states. Never a number of tests or of lines that you predict.
+
+If a static check already fails before this milestone, run it now, record the result as the
+baseline in the `expected` column, and make the check "nothing new fails".
+
+### The full check
+
+The project's full gates are its test suites, its build and every other gate its instructions
+define. The intent's `Full check` line says where they run.
+
+- It names another mission: that mission runs them, and no milestone of this one does.
+- It reads `this mission`, or the intent has no such line: the last milestone's list includes
+  them, and so does a milestone whose `Done when` asks for them.
+
+The project's instructions outrank this file, with one exception. Where they say every gate
+passes before a change lands, a mission meets that once, in its full check, and not in every
+milestone.
+
+Judge a full gate by the rule the project's instructions give for its failures. Where they give
+none, the check is "nothing new fails" against a baseline.
+
+A full gate's baseline is what the gate gives at the commit the work started from, and never at
+this milestone's head, where what the mission broke would pass as old. For a mission that is the
+`Base` in its `state.md`. For a closing mission it is the commit its wave started from: the
+earliest `Base` among the `state.md` files of the wave's missions. Run the gate on a temporary
+copy of that commit and remove the copy afterwards, or take the result from a committed proof
+that ran the same gate at that commit.
+
+A closing mission, one whose Goals list the use cases of a whole wave, takes its outcome rows from
+those use cases. It does not run the other missions' own checks a second time.
 
 ## On a retry
 

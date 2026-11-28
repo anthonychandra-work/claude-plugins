@@ -197,8 +197,9 @@ When every milestone has passed:
 3. Push the mission branch.
 4. Open one pull request from the mission branch into the base branch, following the project's
    conventions for pull requests. Its description gives the goals in two lines, each milestone with
-   its result and the path to its proof, every assumption, and every overlap. For a scoped mission
-   it names the scope folder.
+   its result and the path to its proof, every assumption, and every overlap. It says where the
+   full check ran: in this mission, or the mission that will run it. For a scoped mission it names
+   the scope folder.
 5. Report the pull request, the base branch, any push of it, the assumptions, the overlaps, and any
    stash you left behind.
 
@@ -216,8 +217,11 @@ no pull request.
 - The intent is never edited once scaffolding begins.
 - The project's instructions outrank this skill wherever they speak: its commands, its commit and
   pull-request conventions, its hooks. Where it has no commit convention, write
-  `<type>(<slug>): <what changed>`. The base branch is the exception: it is the branch scaffolding
-  found checked out, whatever branch the instructions name.
+  `<type>(<slug>): <what changed>`. Two things are exceptions. The base branch is the branch
+  scaffolding found checked out, whatever branch the instructions name. And the project's full
+  gates run where the intent's `Full check` line puts them: in this mission's last milestone, or
+  in the mission that closes its wave. A rule that every gate passes before a change lands is met
+  there, once, and not in every milestone.
 - A hook or a project rule that refuses a write is obeyed by changing the content. Never route
   around it.
 - Nothing is pushed before close.

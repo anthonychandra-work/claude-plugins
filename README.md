@@ -21,7 +21,9 @@ and commit, and carries no knowledge of any stack.
 ### Commands
 
 `/mission-loop:intent` turns a conversation into an intent with five sections: goals, decisions,
-scope, milestones and boundaries. It starts as a draft, and you mark it ready. That is the only
+scope, milestones and boundaries. Once the drafts are written, a reader that knows nothing of the
+conversation goes through each one as a run would, and you are asked about every gap it finds,
+the critical ones first. An intent starts as a draft, and you mark it ready. That is the only
 approval a mission gets.
 
 `/mission-loop:start [slug]` runs a mission, or resumes one. With no slug it takes the single
@@ -38,7 +40,8 @@ reads the project, drafts what it finds, asks for the rest, and shows the draft 
 ### Setting a project up
 
 A run reads the project's instruction file for how to prepare a checkout, which gates to run and
-how to write commits and pull requests. `/mission-loop:setup` checks that those three are written
+how to write commits and pull requests. The gates come in three parts: the static checks every
+milestone runs, the full gates a mission runs once, and how a failure of a full gate is judged. `/mission-loop:setup` checks that those three are written
 down, and writes the file that holds them:
 
 - In a project with no instruction file, it writes `CLAUDE.md`.
@@ -59,8 +62,14 @@ starts once the waves before it are merged. Missions expected to change the same
 different waves.
 
 The slug carries the order, `<wave>-<number>-<name>`, so it shows in the mission folder, the
-branch and every status line: `1-1-export-job` and `1-2-export-audit` first, then
-`2-1-download-link`. Each intent is complete on its own, and you mark each one ready yourself.
+branch and every status line: `1-1-export-job`, `1-2-export-audit` and `1-3-export-check` first,
+then `2-1-download-link` and `2-2-download-check`. Each intent is complete on its own, and you
+mark each one ready yourself.
+
+Every wave ends with a closing mission, the one whose name ends in `-check`. It starts once the
+rest of its wave is merged, runs the project's full gates on the merged code, and carries out
+every use case of the wave from start to finish. A fault it finds is fixed inside it. The other
+missions of the wave leave the full gates to it, which keeps their own validation short.
 
 ### A mission for one part of a project
 
@@ -93,6 +102,12 @@ mission of the whole project, started at the root.
 3. **Executing.** An executor builds the plan one task and one commit at a time. A separate
    validator, told nothing about the build, runs the validation list and writes the proof with the
    output of every check.
+
+A milestone's validation list proves what that milestone built: one check for each outcome its
+`Done when` names, the tests it added or changed, the project's static checks, and a check that
+nothing outside the intent's boundaries was touched. The project's test suites and its build run
+once, in the full check. An intent says where that is: the mission's own last milestone, or the
+mission that closes its wave.
 
 A failed validation is recorded and sent back to planning. A milestone gets its first attempt and
 two retries; after the third failure the mission is blocked and reports to you. Running

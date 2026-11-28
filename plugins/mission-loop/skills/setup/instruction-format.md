@@ -40,8 +40,16 @@ and they differ.>
 
 ## Gates
 
-- <The gate that must be green before and after a change.>
-- <Each gate judged against a baseline, and how the baseline is measured.>
+Every milestone: <the static checks quick enough to run each time, such as the type check and the
+lint.>
+
+Once per mission: <the full gates: the test suites, the build, and anything else continuous
+integration requires.>
+
+How a full-gate failure is judged:
+
+- <Which failures count against a mission: what the baseline is and how it is measured.>
+- <What to do with a test that fails only some of the time.>
 
 ## Things Claude gets wrong
 
