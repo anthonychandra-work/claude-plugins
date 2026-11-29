@@ -2,10 +2,16 @@
 
 Slug: <slug>
 Status: draft
+Full check: <`this mission`, or the slug of the mission that closes the wave>
 
 ## Goals
 
 <Who is better off, and how. What is true when the mission is done that is not true today.>
+
+Use cases:
+
+- <one thing a person can do once this is merged, written so someone could try it>
+- <...>
 
 ## Decisions
 
@@ -29,7 +35,7 @@ Out: <what it leaves alone, and where that work goes instead>
 
 Outcome: <what exists after this milestone that did not before>
 
-Done when: <what someone can run or observe that proves it>
+Done when: <what is true in the product once it is built, that someone could see or measure>
 
 ### M2 — <name>
 
@@ -40,4 +46,5 @@ Done when: <...>
 ## Boundaries
 
 <What the run must not touch or change: parts of the project that are off limits, behaviour that
-must stay as it is, dependencies it may not add, limits it must respect.>
+must stay as it is, dependencies it may not add, limits it must respect, limits on how the work
+may be proved.>
