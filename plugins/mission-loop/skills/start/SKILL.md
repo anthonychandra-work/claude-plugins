@@ -64,6 +64,10 @@ of the primary checkout. It passes when:
 - it has the five sections Goals, Decisions, Scope, Milestones and Boundaries, each filled in, with
   no placeholder text left from the template;
 - every milestone has an `Outcome` and a `Done when`;
+- for a wave closer, every member's merged work is present in the selected local base.
+  Check the member slugs in Goals or, for older intents, the missions in this scope whose
+  `Full check` names this closer. A remote merge alone cannot update the local checkout.
+  Accept equivalent squash merges;
 - no other mission's branch name starts with this mission's followed by `/`, and this mission's
   starts with no other's: git cannot hold both.
 
@@ -97,20 +101,30 @@ rewrite `state.md` to match.
 | ----- | -- |
 | no mission branch | door check, then scaffolding |
 | the branch, without a committed `spec.md` and `state.md` | scaffolding |
-| state `blocked` | see Blocked |
-| every milestone `passed` | close |
-| anything else | the loop, on the first milestone that is not `passed` |
+| state `blocked` with no newer owner entry | see Blocked |
+| every milestone has its required passing proof | close |
+| anything else | the loop, on the first milestone missing its required pass in run order |
 
 Inside that milestone, the attempt is the number of failure entries in its `issues.md` since the
-latest owner entry, plus one.
+latest owner entry, plus one. Only plans and proofs committed after that owner entry count.
+Use the first matching row, including on resume.
 
 | Found in the milestone folder | Do |
 | ----------------------------- | -- |
-| no `plan.md` or no `validation.md`, or a plan whose `Attempt` is lower than the attempt | plan |
-| a plan with unticked tasks | build |
-| every task ticked, and no proof or a proof whose `Attempt` is lower | validate |
-| a proof for this attempt with `Result: pass` | mark the milestone `passed`, take the next one |
 | three failure entries since the latest owner entry | blocked |
+| missing plan or checklist, wrong plan attempt, or an older ungrouped checklist still awaiting validation | plan |
+| a plan with unticked tasks | build |
+| all tasks ticked or none, no valid proof of the milestone checks for this attempt | validate `milestone` |
+| passing `milestone` proof and full gates due | validate `full` |
+| passing proof covering all groups due | mark this milestone `passed` and take the next one |
+
+Read the proof header, row results and evidence references as described in
+`references/file-shapes.md`. The active proof must match the attempt, plan, checklist and tested inputs.
+Check the diff from its candidate commit. Expected proof, evidence and state commits alone
+leave it valid. Changed product, tests, gate configuration or other relevant inputs require
+fresh milestone validation before full gates. Missing evidence cannot count as a pass.
+Keep completed earlier milestones when resuming an older run. For an unfinished one, regroup
+legacy checklists through planning, retaining built tasks and the original baselines.
 
 ## Scaffolding
 
@@ -143,11 +157,15 @@ the choice under Assumptions with your reason.
 
 ## The loop
 
-One milestone at a time, in order. A milestone is planned only after the one before it has passed,
-because its plan is researched against the code the earlier milestones left behind.
+One milestone at a time, in order. Plan against the code the earlier milestones left behind.
+For an older closer with a dedicated gates-only milestone first, schedule that milestone last,
+keeping its original name and number. If it already passed, reuse its proof only for unchanged
+gate inputs. Otherwise reopen that milestone at the end and replan against the final candidate.
 
 **Plan.** Set the state to `research-and-planning`. Dispatch `mission-loop:planner`. It commits
-`plan.md` and `validation.md`.
+`plan.md` and `validation.md`. Check the groups against the schedule below. For missing or
+misplaced groups, treat the handoff as malformed. For a plan with no open tasks, set the state
+to `executing` and go straight to milestone validation.
 
 **Build.** Set the state to `executing`. Dispatch `mission-loop:executor`. It commits once per
 task and ticks the task in the same commit.
@@ -157,25 +175,39 @@ task and ticks the task in the same commit.
 - Tasks left unticked and no failure entry: it was cut off. Dispatch it again; this uses no
   attempt.
 
-**Validate.** Dispatch `mission-loop:validator`. It commits `proof.md`.
+**Validate.** Only you schedule the two groups. Read the intent's `Full check` line yourself.
+A different slug defers every full gate to that mission. With `this mission` or no line,
+full gates are due on the last milestone in run order. Accept an explicit empty gate list
+only where the project's instructions confirm it. In that case the milestone pass suffices.
 
-- `Result: pass`: mark the milestone `passed` and take the next one.
-- `Result: fail`: the validator has added a failure entry.
+1. Dispatch `mission-loop:validator` for `milestone`. It commits `proof.md`. This includes
+   the assigned journeys in a closing mission. If this group passes and no full gates are due,
+   mark the milestone passed.
+2. When full gates are due, require the committed milestone pass and passing evidence for
+   every earlier outcome, including any replay after repairs. Only then dispatch a fresh
+   `mission-loop:validator` for `full`. It extends the same proof. Mark the milestone passed
+   only with a complete `Group: full` pass on the same inputs. Reuse it on resume.
+3. For either group, `fail` or `unproven` ends the attempt and withholds advancement. Require
+   one issue entry for the attempt, even with several findings. A missing observation goes
+   back to the planner for evidence or checklist repair. A demonstrated violation needs
+   investigation against its cited source.
 
 **After a failed attempt.** Fewer than three failure entries: plan again. The planner reads
 `issues.md` and revises the plan. Three: blocked.
 
 ### Dispatching
 
-Give an agent four facts and nothing else: the worktree's absolute path, the slug, the milestone
-folder as its path from the worktree's root, and the attempt number. A scoped mission adds a
-fifth, the scope folder. Do not describe the work, summarise an earlier agent's report, or say
-what you expect to find. The files carry all of that, and an agent handed a conclusion returns
-it confirmed. The validator in particular is told nothing about how the build went.
+Give each agent the worktree's absolute path, the slug, the milestone folder as its path from
+the worktree's root and the attempt number. Add the scope folder only for a scoped mission.
+For a validator also give the group, `milestone` or `full`. Authorize only that group's checks
+and the reads, scope checks and proof operations needed for it. Do not summarise the work,
+pass on an earlier agent's report or say what you expect to find. The validator in particular
+is told nothing about how the build went.
 
-When an agent returns, check that the file it owes is committed. If it is not, stash what it left
-and dispatch it again. A second miss on the same step is a failed attempt: add the failure entry
-yourself, signed `conductor`.
+When an agent returns, check that its required files are complete and committed, including the
+assigned group and any required issue. For a missing or malformed handoff, stash unfinished
+changes and repeat that step once. On a second miss, add one entry signed `conductor` unless
+the attempt already has one. Never count an attempt twice.
 
 ## Blocked
 

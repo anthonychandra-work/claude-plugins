@@ -43,8 +43,8 @@ and they differ.>
 Every milestone: <the static checks quick enough to run each time, such as the type check and the
 lint.>
 
-Once per mission: <the full gates: the test suites, the build, and anything else continuous
-integration requires.>
+Full check (standalone mission or wave closer): <each required suite, build and other gate,
+its command and the output or report that confirms it completed.>
 
 How a full-gate failure is judged:
 

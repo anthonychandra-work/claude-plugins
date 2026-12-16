@@ -24,7 +24,7 @@ Read, in the worktree:
   earlier milestones already built into it;
 - current documentation for a library the milestone relies on, when the behaviour depends on its
   version;
-- on attempt 2 or 3, every entry in the milestone's `issues.md`.
+- any entries in the milestone's `issues.md`, including owner direction.
 
 ## plan.md
 
@@ -47,108 +47,102 @@ Attempt: 1
 
 - One task is one commit. Order them so the project works after each.
 - Put first the task most likely to prove the plan wrong.
-- A task that names a command to run names the tests it adds or changes, or a static check. The
-  project's test suites and its build belong to the full check, described below. In a milestone
-  that carries the full check, the last task runs the full gates and repairs what they show this
-  mission broke, or in a closing mission what its wave broke.
+- Limit task checks to tests it adds or changes and static checks. Only the validator runs full
+  gates. A verification-only milestone can have zero tasks.
 - Name every file a task touches. Stay inside the milestone's outcome and the intent's boundaries.
   In a scoped mission every one of those files is under the scope folder.
-- Check the plan against the project's rules and hooks before you finish. A file they would refuse
-  to let anyone edit is planned around here, not discovered by the executor.
+- Check the plan against the project's rules and hooks before you finish. Plan around any file
+  they would refuse to let anyone edit.
 - Where the intent and the spec are silent, decide. Add the choice to the spec's Assumptions,
-  signed `planner` with the milestone.
+  signed `planner` with the milestone. Assumptions cannot create acceptance criteria.
 
 ## validation.md
 
 ```markdown
 # Validation: m2-download-link
 
+## Milestone checks
+
 | id | proves | check | expected |
 | -- | ------ | ----- | -------- |
-| V1 | <which requirement or Done-when> | `<command>` | <what its output shows> |
-| V2 | <...> | <an observation someone makes and records> | <what they see> |
+| V1 | <requirement and decision or Done when> | <starting input and action> | <observable result and evidence> |
+| V2 | <project rule or boundary> | `<command>` | <what its output shows> |
+
+## Full gates
+
+| id | proves | check | expected |
+| -- | ------ | ----- | -------- |
+| G1 | <project gate> | `<command>` | <required completion evidence and failure rule> |
 ```
 
-Write it before any code exists. Take what each row expects from the spec and not from the plan;
-a row may run a test the plan's tasks add. Every check passes or fails on evidence that can be
-pasted or saved: a command's output, or an observation recorded as a capture.
+Write this before implementation. Omit the entire Full gates section where the full check belongs
+elsewhere, including references to deferred commands. Give each command once, with all the
+obligations its output can prove. Describe missing evidence as `unproven`. Reserve `fail` for
+an observed violation. For example, unreachable history leaves persistence unproven, while a
+completed history read missing the required new order contradicts the requirement.
 
-The list proves what this milestone built and nothing wider. It holds these rows and no others:
+### Milestone checks
 
-- **Outcomes.** One row for each outcome the milestone's `Done when` names. Each runs the product
-  or watches it.
-- **The milestone's tests.** One row that runs the tests this milestone adds or changes, named by
-  file.
-- **Static checks.** The checks the project's instructions give for every milestone. Where they
-  give none, the type check and the lint.
-- **Boundaries.** One row showing that this milestone's commits touch nothing the intent's
-  boundaries exclude. It leaves the mission's own folder out of what it compares.
-- **Full gates.** Only in a milestone that carries the full check.
+- **Outcomes.** Cover every Done when outcome and every applicable observable decision or
+  restriction in the approved intent, including ones the spec missed. Cite the source. Start
+  from known inputs, exercise the product and inspect the delivered result and promised effects.
+  Derive expected values from those inputs and the decision independently of the implementation.
+  Show a transition or fresh identifier for a write. Include a relevant excluded example for a
+  prohibition. Keep state across steps of a journey. A success message alone cannot prove storage.
+- **Tests.** Run the tests added or changed in this milestone by file. Require actual execution
+  and success with no skips. Omit this row when no tests changed.
+- **Static checks.** Use the project's per-milestone checks, defaulting to type check and lint.
+- **Boundaries.** Compare all paths changed by this milestone's commits against explicit
+  exclusions, leaving out the mission's own folder. Never infer required edits or directory
+  restrictions from a feature name, planned files or implementation choice.
 
-Leave these out:
+For closing missions cover the integrated use cases assigned by the intent to this milestone,
+crossing mission boundaries first. A command in project instructions only describes a capability.
+Do not add a journey just because a command exists. Cite the decision or use case for each one.
+Leave member checklists behind. Cite earlier passing proof for unchanged outcomes. Include
+affected earlier outcomes after changes. If a repair's impact is uncertain, replay all earlier
+closing journeys. Never substitute test counts, source patterns or commit messages for behaviour.
 
-- the project's test suites and its build, outside a full check;
-- a check an earlier milestone's proof already holds;
-- a row that reads test code, counts tests, or asks that a particular test exist;
-- a row that searches commits, commit messages or changed lines for a pattern, other than the
-  boundaries row.
+### Before implementation
 
-What a row expects is an outcome: an exit status, no test failed and none skipped, the value the
-spec states. Never a number of tests or of lines that you predict.
+Check command availability, options, starting data and prerequisites. Try static and boundary
+commands and verify test discovery. Leave actual journeys and full gates to validation. For a
+bug, capture the original failure where reproducible. For equivalence, capture comparable
+pre-edit output. Record what you tried in Findings. Fix unusable checks. If a required observation
+remains unavailable, keep the obligation and describe the missing evidence.
 
-If a static check already fails before this milestone, run it now, record the result as the
-baseline in the `expected` column, and make the check "nothing new fails".
+Record pre-existing static failures by identity against the original milestone starting commit.
+Keep original references across repairs and owner resets. Never reclassify a regression as old.
 
-### Try the list
+### Full gates
 
-Before you commit, run every row that can run now: the static checks and the boundaries row. A
-full gate is tried when its baseline is measured. For a row whose test does not exist yet, run the
-nearest existing test the same way, to show that the tool, the path and the options are real. A
-row that fails for any reason other than the work not being built is wrong: correct it now, while
-no attempt depends on it. Say under Findings which rows you tried.
+Use the intent's `Full check` line. A different slug defers all full gates, even on the last
+milestone. For `this mission` or a missing line, include them on the last milestone in run order.
+An older closer's dedicated gates-only milestone runs last even if numbered first. List each
+required suite, the build and any other project gate with its command, how to tell it finished
+and the project failure policy. A runner's exit status alone cannot prove named suites ran.
+Omission from a complete execution record fails a required suite. An inconclusive record leaves
+completion unproven.
+If the project explicitly has no full gates, write `None` with the source under Full gates.
 
-### The full check
-
-The project's full gates are its test suites, its build and every other gate its instructions
-define. The intent's `Full check` line says where they run.
-
-- It names another mission: that mission runs them, and no milestone of this one does.
-- It reads `this mission`, or the intent has no such line: the last milestone's list includes
-  them, and so does a milestone whose `Done when` asks for them.
-
-The project's instructions outrank this file, with one exception. Where they say every gate
-passes before a change lands, a mission meets that once, in its full check, and not in every
-milestone.
-
-Judge a full gate by the rule the project's instructions give for its failures. Where they give
-none, the check is "nothing new fails" against a baseline.
-
-A full gate's baseline is what the gate gives at the commit the work started from, and never at
-this milestone's head, where what the mission broke would pass as old. For a mission that is the
-`Base` in its `state.md`. For a closing mission it is the commit its wave started from: the
-earliest `Base` among the `state.md` files of the wave's missions. Run the gate on a temporary
-copy of that commit and remove the copy afterwards, or take the result from a committed proof
-that ran the same gate at that commit.
-
-A closing mission, one whose Goals list the use cases of a whole wave, takes its outcome rows from
-those use cases. It does not run the other missions' own checks a second time.
+Where the project gives no failure rule use "nothing new fails". Name the baseline commit,
+the mission's `Base` in `state.md`, or for a closer the earliest member `Base` before the wave.
+Cite existing proof from that commit for the same gate when available. Otherwise the full
+validator measures the reference there. Never use a later merged or repaired head as baseline.
 
 ## On a retry
 
-Find the cause in the code. The output in `issues.md` shows the symptom.
+Read the issues including owner direction even after the attempt counter resets. Update
+`Attempt`, keep built tasks ticked and explain the cause and corrections in Findings.
 
-Raise `Attempt`. Leave the built tasks ticked. Add new unticked tasks for the fix, and say under
-Findings what the last attempt got wrong.
-
-Never remove or loosen a check so that it passes. Change a check only when it contradicts the
-spec, or when its command cannot give what it expects whatever is built, and say so under
-Findings. An owner entry in `issues.md` is direction from the user: follow
-it.
+- For a demonstrated defect, add the smallest unticked repair tasks.
+- For missing evidence, restore prerequisites or correct the observation. A checklist-only
+  repair needs no product change. Remove unsupported assumptions and retain every approved
+  obligation. Document why the old check was wrong. Never weaken a requirement to get a pass.
+- After a full gate failure, include the journeys affected by its repair before the next full run.
 
 ## Finish
 
-Commit `plan.md` and `validation.md` in one commit, with `spec.md` if you added an assumption.
-Follow the project's commit convention.
-
-Report in five lines or fewer: the commit, how many tasks, how many checks, any assumption you
-added. Never write `state.md`.
+Commit `plan.md` and `validation.md` together, with `spec.md` if you added an assumption.
+Follow the project's commit convention. Report in five lines or fewer the commit, number of
+tasks and checks, and any assumption. Never write `state.md`.

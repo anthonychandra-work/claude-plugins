@@ -83,11 +83,11 @@ has none gets one: add it, and tell the user you did. Its name ends in `-check`,
 highest number in its wave.
 
 - It starts once every other mission of its wave is merged, and builds on that merged code.
-- Its Goals hold the goals of the wave and every use case of every mission in the wave, copied
-  from their intents. A run reads one intent, so the list has to be in this one.
-- Its first milestone is done when the project's full gates pass on the merged code. Its later
-  milestones are done when a person can carry out the wave's use cases from start to finish,
-  the ones that cross from one mission's part into another's first.
+- Its Goals name each member slug and include every use case of the wave. Carry over the
+  decisions and restrictions that determine whether those use cases work.
+- Its milestones exercise those use cases from start to finish on the merged code. Put journeys
+  that cross mission boundaries first. The full gates run after all journeys pass, as the final
+  part of validation on the last milestone. Give them no separate milestone or build task.
 - Its checks come from the use cases. It does not run each mission's own checks a second time.
 - A fault it finds is fixed inside it, with the smallest change that brings the part back to its
   own intent, and each fix is listed in the pull request with the decision it restores. It adds
@@ -115,6 +115,11 @@ Use `intent-template.md` beside this file. All five sections are required.
 could see or measure. It names no test. "An export of a range holding three invoices downloads a
 file with a header and three rows" is an outcome; "the export tests pass" names a test and tells
 the run how to prove it. The run chooses the tests.
+
+Where it matters, state the starting condition, action, observable result and any effect that
+must persist or must never happen. Make sure each observable decision belongs to a milestone.
+Keep implementation choices and test fixtures out of acceptance criteria unless explicitly
+required.
 
 A limit on how the work may be proved is a boundary: "nothing runs against customers' data". A
 rule of proof that holds for every mission belongs in the project's instructions, where

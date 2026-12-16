@@ -40,9 +40,9 @@ reads the project, drafts what it finds, asks for the rest, and shows the draft 
 ### Setting a project up
 
 A run reads the project's instruction file for how to prepare a checkout, which gates to run and
-how to write commits and pull requests. The gates come in three parts: the static checks every
-milestone runs, the full gates a mission runs once, and how a failure of a full gate is judged. `/mission-loop:setup` checks that those three are written
-down, and writes the file that holds them:
+how to write commits and pull requests. `/mission-loop:setup` records the fast checks for each
+milestone, the full gates for a standalone mission or wave, and how to judge failures. It also
+records how to confirm that each required suite and build actually completed.
 
 - In a project with no instruction file, it writes `CLAUDE.md`.
 - In a project that has a `CLAUDE.md` or an `AGENTS.md`, it leaves that file alone and writes
@@ -67,9 +67,10 @@ then `2-1-download-link` and `2-2-download-check`. Each intent is complete on it
 mark each one ready yourself.
 
 Every wave ends with a closing mission, the one whose name ends in `-check`. It starts once the
-rest of its wave is merged, runs the project's full gates on the merged code, and carries out
-every use case of the wave from start to finish. A fault it finds is fixed inside it. The other
-missions of the wave leave the full gates to it, which keeps their own validation short.
+rest of its wave is merged and exercises every use case on that code, starting with those that
+cross mission boundaries. Once they pass, it runs the project's full gates. The closing mission
+fixes any faults it finds and repeats affected journeys. The other missions leave the full gates
+to it, which keeps their own validation short.
 
 ### A mission for one part of a project
 
@@ -103,14 +104,26 @@ mission of the whole project, started at the root.
    validator, told nothing about the build, runs the validation list and writes the proof with the
    output of every check.
 
-A milestone's validation list proves what that milestone built: one check for each outcome its
-`Done when` names, the tests it added or changed, the project's static checks, and a check that
-nothing outside the intent's boundaries was touched. The project's test suites and its build run
-once, in the full check. An intent says where that is: the mission's own last milestone, or the
-mission that closes its wave.
+### How validation works
 
-A failed validation is recorded and sent back to planning. A milestone gets its first attempt and
-two retries; after the third failure the mission is blocked and reports to you. Running
+**Every milestone** gets an independent check after execution. The validator reads the approved
+intent and checks the actual product against its outcomes, decisions and restrictions. It runs
+changed tests and fast static checks and verifies boundaries. A planner's assumption cannot
+add a reason to reject working code.
+
+**The full check** runs at the end of the closing mission, or the last milestone of a standalone
+mission. Only `/mission-loop:start` dispatches it, after the required outcomes pass. A fresh
+validator runs each gate once on that candidate, verifies which suites completed and records
+the results in the same proof. Changed inputs require fresh evidence.
+
+| Verdict | Example for a purchase that must appear in history | Next step |
+| --- | --- | --- |
+| `pass` | The new order ID and item appear in history. | Advance when all required checks pass. |
+| `fail` | History loads and the paid order is missing. | Cite the violated requirement and plan the fix. |
+| `unproven` | History cannot be read. | Recover the missing evidence or correct the check. |
+
+Both `fail` and `unproven` withhold approval and send the attempt back to planning. Each
+counts once toward the three-attempt limit. After the third, the mission is blocked. Running
 `/mission-loop:start <slug>` followed by your direction unblocks it.
 
 When every milestone has passed, the branch is pushed once and one pull request is opened into the
@@ -128,8 +141,8 @@ docs/missions/<slug>/
   m1-<name>/
     plan.md          findings and the task checklist
     validation.md    the checks, written before the code
-    proof.md         each check with its output
-    issues.md        one entry per failed attempt
+    proof.md         checked revision, group, verdict and evidence for each check
+    issues.md        one entry per failed or unproven attempt, plus owner direction
 ```
 
 All of it is committed on the mission's branch and arrives with the pull request. A scoped
