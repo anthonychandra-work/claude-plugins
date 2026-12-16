@@ -35,7 +35,8 @@ Out: <what it leaves alone, and where that work goes instead>
 
 Outcome: <what exists after this milestone that did not before>
 
-Done when: <what is true in the product once it is built, that someone could see or measure>
+Done when: <from what starting state, which action produces what observable result, including
+any required lasting or forbidden effect>
 
 ### M2 — <name>
 

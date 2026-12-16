@@ -65,7 +65,7 @@ ways.
 | Skills | the skills and agents this session has | which of them matter here, and for what |
 | Knowledge map | the document folders | which questions they answer |
 | Commands | the scripts, the build files, continuous integration | to confirm the command that makes a fresh checkout runnable |
-| Gates | what continuous integration requires | which checks are quick enough for every milestone, which gates run once per mission, and how a failure of one of those is judged |
+| Gates | what continuous integration requires | which checks run every milestone, which gates run at the end of a wave or standalone mission, and how failures are judged |
 | Things Claude gets wrong | nothing; it starts with its standing line alone | nothing |
 
 Write a command only when a script, a build file, continuous integration or a document shows it.
@@ -92,9 +92,8 @@ Where a document already answers a question, point to it and do not copy it.
 A mission run reads three facts from the instruction files and assumes them when they are missing:
 
 - the command that makes a fresh checkout or worktree runnable;
-- the project's gates, in three parts: the static checks every milestone runs, such as the type
-  check and the lint; the full gates a mission runs once, such as the test suites and the build;
-  and how a failure of a full gate is judged;
+- the project's per-milestone static checks, full gates and failure policy. Include the
+  required suite names, build and evidence that each completed.
 - how commits and pull requests are written.
 
 A run that finds no rule for judging a full gate counts every failure the baseline does not hold,

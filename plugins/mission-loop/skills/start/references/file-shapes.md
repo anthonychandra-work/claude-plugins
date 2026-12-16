@@ -115,11 +115,9 @@ may split or reorder them within the milestone's outcome.
 
 ## Attempt 1 — validator
 
-Failed: V3, V5
-
-<the output that shows the failure>
-
-Observed: <where the behaviour departs from what the check expects>
+Failed: V3 — D4 requires expiry after 24 hours, link still returned 200 after 25 hours.
+Unproven: V5 — D5 requires an audit entry, audit service unavailable.
+Observed: <any unsupported checklist condition>
 
 ## Owner — 2026-03-14
 
@@ -127,19 +125,29 @@ Observed: <where the behaviour departs from what the check expects>
 ```
 
 A failure entry is headed `## Attempt <n> — <who>`, where who is `validator`, `executor` or
-`conductor`. An owner entry is headed `## Owner — <date>`. Entries are appended, never edited.
+`conductor`. A validator includes only the applicable findings. An unproven attempt counts once
+even when no product defect was established. An owner entry is headed `## Owner — <date>`.
+Entries are appended, never edited.
 
 The attempt for a milestone is the number of failure entries after the latest owner entry, plus
 one.
 
 ## What you read from the agents' files
 
-The planner, the executor and the validator own `plan.md`, `validation.md` and `proof.md`. You
-read three things from them:
+The conductor checks the committed handoff before advancing.
 
-- `Attempt: <n>` near the top of `plan.md` and of `proof.md`;
-- the task checklist in `plan.md`, where `- [ ]` is open and `- [x]` is built;
-- `Result: pass` or `Result: fail` near the top of `proof.md`.
+- In `plan.md`, read `Attempt: <n>` and the tasks. `- [ ]` is open and `- [x]` is built.
+- In `validation.md`, read the row IDs under `## Milestone checks` and, only where due,
+  `## Full gates`. Check the full gate list against the project's instructions.
+- In `proof.md`, read the header fields `Attempt`, `Group` (`milestone` or `full`),
+  `Result` (`pass`, `fail` or `unproven`) and `Commit` (the tested candidate). A full proof
+  retains milestone evidence and adds the full run head, gate rows and overall result.
+- A pass needs all required row IDs, passing results and output or committed captures.
+  Treat an unsupported extra journey as a note outside the required rows. It cannot
+  determine the result.
+  A milestone pass with gates still due is an intermediate result. A terminal report alone
+  cannot replace a committed proof. For either non-pass, check for the single matching
+  attempt entry in `issues.md`.
 
 In a scoped mission the proof's table starts with a row `S`, the validator's own check that no
 file outside the scope folder changed. It counts toward `Result` like any other row.

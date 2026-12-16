@@ -46,6 +46,8 @@ beyond doubt.
   measure;
 - a milestone that cannot be checked until a later one is built;
 - a use case under Goals that no milestone delivers, or a milestone that serves none;
+- an observable decision or prohibition no milestone covers, or an action whose promised
+  effect cannot be distinguished from the starting state;
 - work a milestone needs and the scope or the boundaries forbid;
 - a file the project's write rules would refuse;
 - work left to another mission without naming it.
