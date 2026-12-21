@@ -1,8 +1,25 @@
 # claude-plugins
 
-Plugins for [Claude Code](https://claude.com/claude-code), published as one marketplace named `ac`.
+Mission Loop for [Claude Code](https://claude.com/claude-code) and Codex. Both clients use the same
+intents, branches, worktrees and committed evidence. Run only one session per mission.
 
-## Install
+## Install for Codex
+
+From the repository root, run the installer with Python 3.9 or later.
+
+```sh
+python3 codex/install.py install
+python3 codex/install.py check
+```
+
+Start a fresh Codex session in a Git project and try `$mission-loop-status`. The installer
+copies four skills into `~/.agents/skills` and four custom agents into `$CODEX_HOME/agents`
+(default `~/.codex/agents`). It records installed file hashes in `$CODEX_HOME/mission-loop.json`.
+You can switch branches or move the checkout after installation. Run the installer again to
+update, or run `python3 codex/install.py uninstall` to remove the installed files. Local edits
+and conflicting files stop the installer before it writes.
+
+## Install for Claude Code
 
 ```shell
 /plugin marketplace add anthonychandra-work/claude-plugins
@@ -20,6 +37,17 @@ and commit, and carries no knowledge of any stack.
 
 ### Commands
 
+| Action | Codex | Claude Code |
+| --- | --- | --- |
+| Prepare project instructions | `$mission-loop-setup` | `/mission-loop:setup` |
+| Draft or revise an intent | `$mission-loop-intent [slug]` | `/mission-loop:intent [slug]` |
+| Start or resume | `$mission-loop-start [slug] [direction]` | `/mission-loop:start [slug] [direction]` |
+| Check progress | `$mission-loop-status` | `/mission-loop:status` |
+
+For example, use `$mission-loop-intent csv-export`, review the draft and explicitly mark it
+ready. Then use `$mission-loop-start csv-export`. Start requires explicit invocation.
+On a blocked mission, add your direction after the slug. Both clients follow the workflow below.
+
 `/mission-loop:intent` turns a conversation into an intent with five sections: goals, decisions,
 scope, milestones and boundaries. Once the drafts are written, a reader that knows nothing of the
 conversation goes through each one as a run would, and you are asked about every gap it finds,
@@ -34,7 +62,7 @@ intent that is not ready or is missing a section.
 you. It changes nothing.
 
 `/mission-loop:setup` writes the project's instruction file in seven sections: project context,
-working conventions, skills, knowledge map, commands, gates, and what Claude gets wrong here. It
+working conventions, skills, knowledge map, commands, gates, and recurring mistakes. It
 reads the project, drafts what it finds, asks for the rest, and shows the draft before writing.
 
 ### Setting a project up
@@ -43,6 +71,13 @@ A run reads the project's instruction file for how to prepare a checkout, which 
 how to write commits and pull requests. `/mission-loop:setup` records the fast checks for each
 milestone, the full gates for a standalone mission or wave, and how to judge failures. It also
 records how to confirm that each required suite and build actually completed.
+
+**Codex** proposes `AGENTS.md` in a project with no instructions. With existing guidance,
+it proposes private `AGENTS.local.md` notes and excludes them locally after you accept the draft.
+Mission Loop reads private notes explicitly from the primary checkout, even when the worktree
+omits them. It also checks for existing `CLAUDE.md` and `CLAUDE.local.md` guidance.
+
+**Claude Code** uses the following files.
 
 - In a project with no instruction file, it writes `CLAUDE.md`.
 - In a project that has a `CLAUDE.md` or an `AGENTS.md`, it leaves that file alone and writes
@@ -74,10 +109,11 @@ to it, which keeps their own validation short.
 
 ### A mission for one part of a project
 
-A project that keeps an instruction file, `CLAUDE.md`, in a folder below its root can keep
-missions for that part beside the missions of the whole. The folder a session starts in decides
-which: started in `apps/shop/` or below it, `intent`, `start` and `status` work on that scope, and started at
-the root they work on the whole project.
+A nested `CLAUDE.md` defines a scope for both clients. Codex also recognizes `AGENTS.md` and
+`AGENTS.override.md`. Private notes never create a scope. In a mixed project, use `CLAUDE.md`
+at the same boundary for both clients to find the same missions. A session started in
+`apps/shop/` or below it works on that scope. At the root, intent and start work on the
+whole project, while status reports every scope.
 
 | | whole project | scope folder `apps/shop` |
 |---|---|---|
@@ -157,8 +193,10 @@ stashed and that step is redone.
 
 ### Running unattended
 
-The run asks no questions, but Claude Code still asks for permission to edit files and run
-commands unless the session's permission mode allows them. Start the session in a mode that does.
+Both clients respect session permissions. A run needs access to its worktree and Git metadata.
+Publishing needs permission to push and open a pull request. In Codex, enable subagents for
+independent reviews. If a client cannot select named agents, the skills supply the same
+role instructions to fresh general agents.
 
 A scoped mission's worktree is outside the folder its session started in. A mode that accepts
 edits in the session's working folders still asks there, so add `.worktrees/` as a working folder
@@ -166,3 +204,15 @@ of that session.
 
 Run one session per mission. Two missions can run at once in two sessions; two sessions on the same
 mission write over each other.
+
+### Maintaining both clients
+
+Edit the shared workflow, templates and role prompts under [plugins/mission-loop](plugins/mission-loop).
+The [Codex installer](codex/install.py) adapts command names, project guidance and dispatch
+using the Markdown files in [codex](codex). Keep the release version in
+`plugins/mission-loop/.claude-plugin/plugin.json`. The installer reads it directly.
+
+Run `python3 codex/test_install.py` with Python 3.11 or newer to test in a temporary home.
+After changing shared instructions, review the generated skills and run `install` and `check`
+again. If you change section headings used by the installer, update the corresponding
+section boundaries in `codex/install.py` too.
